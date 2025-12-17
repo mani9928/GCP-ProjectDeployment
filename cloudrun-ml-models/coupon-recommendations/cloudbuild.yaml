@@ -1,0 +1,34 @@
+steps:
+- name: 'gcr.io/cloud-builders/docker'
+  args:
+      - 'build'
+      - '-t'
+      - 'us-east1-docker.pkg.dev/dauntless-cairn-478121-d1/xgboost-coupon-model/xgboost:v1'
+      - '.'
+
+- name: 'gcr.io/cloud-builders/docker'
+  args: ['push', 'us-east1-docker.pkg.dev/dauntless-cairn-478121-d1/xgboost-coupon-model/xgboost:v1']
+
+- name: 'us-east1-docker.pkg.dev/dauntless-cairn-478121-d1/xgboost-coupon-model/xgboost:v1'
+  entrypoint: 'bash'
+  args:
+   - '-c'
+   - |
+      python main.py & python -m pytest
+  
+- name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  entrypoint: gcloud
+  args:
+   - 'run'
+   - 'deploy'
+   - 'xgboost-coupon-model'
+   - '--image'
+   - 'us-east1-docker.pkg.dev/dauntless-cairn-478121-d1/xgboost-coupon-model/xgboost:v1'
+   - '--region'
+   - 'us-east1'
+   - '--allow-unauthenticated'
+images:
+- 'us-east1-docker.pkg.dev/dauntless-cairn-478121-d1/xgboost-coupon-model/xgboost:v1'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
